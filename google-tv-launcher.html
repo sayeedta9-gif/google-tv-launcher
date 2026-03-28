@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google TV</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#0e0e14;--nav-h:52px;--accent:#4285F4;--text:#e8eaed;--dim:rgba(232,234,237,0.55);--card-r:12px;}
+body{font-family:'Google Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;user-select:none;}
+#wallpaper{position:fixed;inset:0;background:linear-gradient(160deg,#0e1a2e 0%,#0e0e14 45%,#14100e 100%);z-index:0;}
+#wallpaper::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 15% 90%,rgba(66,133,244,0.18) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 10%,rgba(52,168,83,0.1) 0%,transparent 55%);}
+#topNav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);display:flex;align-items:center;padding:0 40px;z-index:50;background:linear-gradient(to bottom,rgba(14,14,20,0.95),transparent);}
+.nav-logo{display:flex;align-items:center;gap:8px;margin-right:32px;}
+.nav-logo svg{width:24px;height:24px;}
+.nav-logo-text{font-size:18px;font-weight:500;color:white;letter-spacing:0.3px;}
+.nav-tabs{display:flex;gap:4px;flex:1;}
+.nav-tab{padding:6px 18px;border-radius:20px;font-size:14px;font-weight:500;color:var(--dim);cursor:pointer;transition:all 0.2s;border:none;background:none;font-family:'Google Sans',sans-serif;}
+.nav-tab:hover{color:white;background:rgba(255,255,255,0.08);}
+.nav-tab.active{color:white;background:rgba(255,255,255,0.14);}
+.nav-right{display:flex;align-items:center;gap:16px;}
+.nav-icon-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:background 0.2s;font-size:16px;}
+.nav-icon-btn:hover{background:rgba(255,255,255,0.16);}
+.gtv-badge{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);font-weight:500;}
+.gtv-g{font-weight:700;font-size:15px;background:linear-gradient(135deg,#4285F4,#EA4335,#FBBC05,#34A853);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+#searchWrap{position:fixed;top:var(--nav-h);left:0;right:0;display:flex;justify-content:center;padding:14px 0 0;z-index:40;}
+#searchBar{width:580px;height:48px;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.12);border-radius:24px;display:flex;align-items:center;padding:0 8px 0 18px;gap:12px;cursor:pointer;transition:all 0.2s;backdrop-filter:blur(10px);}
+#searchBar:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.25);}
+#searchBar input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'Google Sans',sans-serif;font-size:15px;cursor:pointer;}
+#searchBar input::placeholder{color:var(--dim);}
+.mic-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:none;border-radius:20px;padding:7px 14px;color:var(--dim);cursor:pointer;font-family:'Google Sans',sans-serif;font-size:13px;transition:all 0.2s;white-space:nowrap;}
+.mic-pill:hover{background:rgba(255,255,255,0.18);color:white;}
+#main{position:fixed;top:calc(var(--nav-h) + 70px);left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;z-index:10;padding-bottom:40px;scroll-behavior:smooth;}
+#main::-webkit-scrollbar{display:none;}
+.hero-row{display:flex;gap:12px;padding:0 40px;margin-bottom:32px;}
+.hero-card{flex:2.2;height:220px;border-radius:var(--card-r);overflow:hidden;position:relative;cursor:pointer;flex-shrink:0;}
+.hero-bg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:80px;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0.72) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;}
+.hero-tag{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.7);margin-bottom:6px;}
+.hero-title{font-size:22px;font-weight:700;margin-bottom:10px;}
+.hero-btns{display:flex;gap:8px;}
+.hero-btn{padding:7px 18px;border-radius:20px;font-family:'Google Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;}
+.hero-btn.primary{background:white;color:#0e0e14;}
+.hero-btn.primary:hover{background:#e8eaed;}
+.hero-btn.secondary{background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);}
+.hero-btn.secondary:hover{background:rgba(255,255,255,0.25);}
+.side-cards{display:flex;flex-direction:column;gap:12px;flex:1;}
+.side-card{flex:1;border-radius:var(--card-r);overflow:hidden;cursor:pointer;min-height:104px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.side-card-label{position:absolute;bottom:8px;left:10px;font-size:12px;font-weight:500;color:rgba(255,255,255,0.8);}
+.section{margin-bottom:28px;padding:0 40px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.section-title{font-size:17px;font-weight:600;color:white;}
+.section-more{font-size:13px;color:var(--accent);cursor:pointer;}
+.apps-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px;}
+.apps-row::-webkit-scrollbar{display:none;}
+.app-chip{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;flex-shrink:0;transition:transform 0.2s;}
+.app-chip:hover{transform:translateY(-3px);}
+.app-chip-icon{width:72px;height:72px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:box-shadow 0.2s;border:1px solid rgba(255,255,255,0.07);}
+.app-chip:hover .app-chip-icon{box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+.app-chip-label{font-size:12px;color:var(--dim);text-align:center;max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cards-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;}
+.cards-row::-webkit-scrollbar{display:none;}
+.content-card{flex-shrink:0;width:160px;border-radius:10px;overflow:hidden;cursor:pointer;transition:transform 0.2s;background:rgba(255,255,255,0.06);}
+.content-card:hover{transform:scale(1.04);}
+.card-thumb{width:100%;height:100px;display:flex;align-items:center;justify-content:center;font-size:36px;}
+.card-info{padding:8px 10px;}
+.card-title{font-size:12px;font-weight:500;color:white;margin-bottom:3px;}
+.card-sub{font-size:11px;color:var(--dim);}
+
+/* SETTINGS */
+#settingsOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;backdrop-filter:blur(8px);}
+#settingsOverlay.open{display:block;}
+#settingsPanel{position:fixed;top:0;right:-440px;width:420px;height:100vh;background:#16171f;z-index:201;transition:right 0.35s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,0.08);overflow-y:auto;direction:rtl;}
+#settingsPanel::-webkit-scrollbar{width:4px;}
+#settingsPanel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px;}
+#settingsPanel.open{right:0;}
+.sp-header{padding:24px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:14px;position:sticky;top:0;background:#16171f;z-index:1;}
+.sp-back{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.07);border:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:background 0.2s;}
+.sp-back:hover{background:rgba(255,255,255,0.14);}
+.sp-title{font-size:20px;font-weight:600;flex:1;}
+.sp-section{padding:16px 24px 0;}
+.sp-section-label{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.sp-item{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:all 0.15s;}
+.sp-item:hover{background:rgba(255,255,255,0.03);margin:0 -8px;padding:14px 8px;border-radius:8px;border-bottom-color:transparent;}
+.sp-item-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sp-item-text{flex:1;}
+.sp-item-label{font-size:15px;font-weight:500;color:white;}
+.sp-item-desc{font-size:12px;color:var(--dim);margin-top:2px;}
+.sp-item-right{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;}
+.toggle{width:46px;height:26px;background:rgba(255,255,255,0.12);border-radius:13px;position:relative;cursor:pointer;border:none;transition:background 0.25s;flex-shrink:0;}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:white;transition:left 0.25s;box-shadow:0 2px 6px rgba(0,0,0,0.3);}
+.toggle.on::after{left:23px;}
+.sp-select{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:white;padding:6px 10px;font-family:'Google Sans',sans-serif;font-size:13px;cursor:pointer;outline:none;direction:rtl;}
+.sp-select option{background:#1e1f2a;color:white;}
+.sp-slider-wrap{width:120px;}
+.sp-slider{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer;}
+.sp-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:0 2px 6px rgba(66,133,244,0.5);}
+.sp-apps-list{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0;}
+.sp-app-tag{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:6px 14px 6px 8px;font-size:13px;cursor:pointer;transition:all 0.2s;}
+.sp-app-tag:hover{background:rgba(255,255,255,0.14);}
+.sp-app-tag.active{border-color:var(--accent);background:rgba(66,133,244,0.15);}
+.sp-app-tag .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);}
+.sp-app-tag.active .dot{background:var(--accent);}
+.sp-danger-btn{margin:16px 24px 32px;padding:12px;border-radius:12px;background:rgba(234,67,53,0.1);border:1px solid rgba(234,67,53,0.25);color:#EA4335;font-family:'Google Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;width:calc(100% - 48px);transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;direction:rtl;}
+.sp-danger-btn:hover{background:rgba(234,67,53,0.2);}
+
+/* VOICE */
+#voiceModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(12px);}
+#voiceModal.open{display:flex;}
+.voice-box{background:#1a1b24;border-radius:28px;padding:48px 60px;text-align:center;border:1px solid rgba(255,255,255,0.08);box-shadow:0 32px 80px rgba(0,0,0,0.6);direction:rtl;}
+.g-dots{display:flex;justify-content:center;gap:8px;margin-bottom:28px;}
+.g-dot{width:14px;height:14px;border-radius:50%;animation:gdot 1.2s ease-in-out infinite;}
+.g-dot:nth-child(1){background:#4285F4;animation-delay:0s;}
+.g-dot:nth-child(2){background:#EA4335;animation-delay:0.15s;}
+.g-dot:nth-child(3){background:#FBBC05;animation-delay:0.3s;}
+.g-dot:nth-child(4){background:#34A853;animation-delay:0.45s;}
+@keyframes gdot{0%,100%{transform:translateY(0);}40%{transform:translateY(-10px);}}
+.voice-label{font-size:22px;font-weight:500;margin-bottom:8px;}
+.voice-hint{font-size:14px;color:var(--dim);margin-bottom:24px;}
+.voice-cancel{padding:10px 28px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:var(--dim);font-family:'Google Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+.voice-cancel:hover{background:rgba(255,255,255,0.15);color:white;}
+#main{animation:slideUp 0.4s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div id="wallpaper"></div>
+
+<nav id="topNav">
+  <div class="nav-logo">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+    </svg>
+    <span class="nav-logo-text">Google TV</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="setTab(this)">Home</button>
+    <button class="nav-tab" onclick="setTab(this)">Movies</button>
+    <button class="nav-tab" onclick="setTab(this)">Shows</button>
+    <button class="nav-tab" onclick="setTab(this)">Apps</button>
+    <button class="nav-tab" onclick="setTab(this)">Library</button>
+  </div>
+  <div class="nav-right">
+    <button class="nav-icon-btn" onclick="openSettings()">⚙️</button>
+    <button class="nav-icon-btn">🔔</button>
+    <div class="gtv-badge"><span class="gtv-g">G</span><span>Google TV</span></div>
+  </div>
+</nav>
+
+<div id="searchWrap">
+  <div id="searchBar">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(232,234,237,0.5)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search for movies, shows, apps..." id="searchInput">
+    <button class="mic-pill" onclick="openVoice(event)">🎙️ بحث صوتي</button>
+  </div>
+</div>
+
+<div id="main">
+  <div class="hero-row">
+    <div class="hero-card">
+      <div class="hero-bg" style="background:linear-gradient(135deg,#1a1060,#0a4080,#003060);">🎬</div>
+      <div class="hero-overlay">
+        <div class="hero-tag">🔥 مميز اليوم</div>
+        <div class="hero-title">Fallout</div>
+        <div class="hero-btns">
+          <button class="hero-btn primary">▶ تشغيل</button>
+          <button class="hero-btn secondary">+ قائمتي</button>
+        </div>
+      </div>
+    </div>
+    <div class="side-cards">
+      <div class="side-card" style="background:linear-gradient(135deg,#7b0000,#cc0000);">🎭<span class="side-card-label">Breaking Bad</span></div>
+      <div class="side-card" style="background:linear-gradient(135deg,#003080,#0060c0);">🚀<span class="side-card-label">For All Mankind</span></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">تطبيقاتك</div>
+      <div class="section-more" onclick="openSettings()">تحكم في التطبيقات ←</div>
+    </div>
+    <div class="apps-row" id="appsRow">
+      <div class="app-chip"><div class="app-chip-icon" style="background:#FF0000;">▶</div><div class="app-chip-label">YouTube</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#E50914;font-size:20px;font-weight:900;">N</div><div class="app-chip-label">Netflix</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#00A8E0;font-size:14px;font-weight:700;">Prime</div><div class="app-chip-label">Prime Video</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#0F4C81;">✦</div><div class="app-chip-label">Disney+</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#1DB954;">♪</div><div class="app-chip-label">Spotify</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#E5A00D;">▶</div><div class="app-chip-label">Plex</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#17B2E8;">◈</div><div class="app-chip-label">Kodi</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#FF8800;">🔶</div><div class="app-chip-label">VLC</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#9146FF;">🎮</div><div class="app-chip-label">Twitch</div></div>
+      <div class="app-chip"><div class="app-chip-icon" style="background:#5F6368;">⚙️</div><div class="app-chip-label">الإعدادات</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">يُنصح لك</div>
+      <div class="section-more">عرض الكل ←</div>
+    </div>
+    <div class="cards-row">
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#1a0060,#6000c0);">🧙</div><div class="card-info"><div class="card-title">The Witcher</div><div class="card-sub">Netflix • دراما</div></div></div>
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#003000,#008000);">🌿</div><div class="card-info"><div class="card-title">Planet Earth</div><div class="card-sub">BBC • وثائقي</div></div></div>
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#300000,#900000);">🦸</div><div class="card-info"><div class="card-title">The Boys</div><div class="card-sub">Prime • أكشن</div></div></div>
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#001840,#004080);">🚀</div><div class="card-info"><div class="card-title">Star Wars</div><div class="card-sub">Disney+ • خيال علمي</div></div></div>
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#401800,#c04000);">🔥</div><div class="card-info"><div class="card-title">House of Dragon</div><div class="card-sub">HBO • فانتازيا</div></div></div>
+      <div class="content-card"><div class="card-thumb" style="background:linear-gradient(135deg,#1a1a00,#606000);">⚔️</div><div class="card-info"><div class="card-title">Shogun</div><div class="card-sub">Disney+ • تاريخي</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsOverlay" onclick="closeSettings()"></div>
+<div id="settingsPanel">
+  <div class="sp-header">
+    <button class="sp-back" onclick="closeSettings()">✕</button>
+    <div class="sp-title">إعدادات اللانشر</div>
+    <span style="font-size:22px;">⚙️</span>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-section-label">المظهر والواجهة</div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(66,133,244,0.15);">🎨</div>
+      <div class="sp-item-text"><div class="sp-item-label">السمة</div><div class="sp-item-desc">اختر مظهر اللانشر</div></div>
+      <div class="sp-item-right"><select class="sp-select" onchange="applyTheme(this.value)"><option value="dark">داكن</option><option value="amoled">AMOLED</option><option value="blue">أزرق</option></select></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(251,188,5,0.15);">🔆</div>
+      <div class="sp-item-text"><div class="sp-item-label">شفافية الشريط</div><div class="sp-item-desc" id="opacityVal">60%</div></div>
+      <div class="sp-item-right"><div class="sp-slider-wrap"><input type="range" class="sp-slider" min="0" max="100" value="60" oninput="applyOpacity(this.value)"></div></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(52,168,83,0.15);">🔤</div>
+      <div class="sp-item-text"><div class="sp-item-label">حجم الخط</div><div class="sp-item-desc">نصوص الواجهة</div></div>
+      <div class="sp-item-right"><select class="sp-select" onchange="applyFontSize(this.value)"><option value="13px">صغير</option><option value="15px" selected>متوسط</option><option value="17px">كبير</option></select></div>
+    </div>
+  </div>
+
+  <div class="sp-section" style="margin-top:8px;">
+    <div class="sp-section-label">البحث والصوت</div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(234,67,53,0.15);">🎙️</div>
+      <div class="sp-item-text"><div class="sp-item-label">البحث الصوتي</div><div class="sp-item-desc">تفعيل زر الميكروفون</div></div>
+      <div class="sp-item-right"><button class="toggle on" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(66,133,244,0.15);">💡</div>
+      <div class="sp-item-text"><div class="sp-item-label">اقتراحات البحث</div><div class="sp-item-desc">عرض اقتراحات تلقائية</div></div>
+      <div class="sp-item-right"><button class="toggle on" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(52,168,83,0.15);">🌐</div>
+      <div class="sp-item-text"><div class="sp-item-label">لغة البحث</div><div class="sp-item-desc">لغة نتائج البحث</div></div>
+      <div class="sp-item-right"><select class="sp-select"><option>العربية</option><option>English</option><option>Français</option></select></div>
+    </div>
+  </div>
+
+  <div class="sp-section" style="margin-top:8px;">
+    <div class="sp-section-label">التطبيقات في الشريط</div>
+    <div style="font-size:12px;color:var(--dim);padding-bottom:8px;">اضغط لإخفاء أو إظهار التطبيق</div>
+    <div class="sp-apps-list">
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>YouTube</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Netflix</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Prime</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Disney+</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Spotify</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Plex</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Kodi</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>VLC</div>
+      <div class="sp-app-tag active" onclick="this.classList.toggle('active')"><div class="dot"></div>Twitch</div>
+      <div class="sp-app-tag" onclick="this.classList.toggle('active')"><div class="dot"></div>Browser</div>
+      <div class="sp-app-tag" onclick="this.classList.toggle('active')"><div class="dot"></div>الملفات</div>
+    </div>
+  </div>
+
+  <div class="sp-section" style="margin-top:8px;">
+    <div class="sp-section-label">المحتوى والصفوف</div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(251,188,5,0.15);">🎬</div>
+      <div class="sp-item-text"><div class="sp-item-label">صف المقترحات</div><div class="sp-item-desc">عرض توصيات المحتوى</div></div>
+      <div class="sp-item-right"><button class="toggle on" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(234,67,53,0.15);">📢</div>
+      <div class="sp-item-text"><div class="sp-item-label">الإعلانات</div><div class="sp-item-desc">إعلانات الواجهة الرئيسية</div></div>
+      <div class="sp-item-right"><button class="toggle" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(52,168,83,0.15);">🖼️</div>
+      <div class="sp-item-text"><div class="sp-item-label">البانر الرئيسي</div><div class="sp-item-desc">بانر المحتوى المميز</div></div>
+      <div class="sp-item-right"><button class="toggle on" onclick="toggleItem(this)"></button></div>
+    </div>
+  </div>
+
+  <div class="sp-section" style="margin-top:8px;">
+    <div class="sp-section-label">الأداء</div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(66,133,244,0.15);">⚡</div>
+      <div class="sp-item-text"><div class="sp-item-label">وضع الخفة</div><div class="sp-item-desc">تقليل التأثيرات — مناسب للرسيفر</div></div>
+      <div class="sp-item-right"><button class="toggle on" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(251,188,5,0.15);">📦</div>
+      <div class="sp-item-text"><div class="sp-item-label">تحميل صور مسبق</div><div class="sp-item-desc">تحميل الصور في الخلفية</div></div>
+      <div class="sp-item-right"><button class="toggle" onclick="toggleItem(this)"></button></div>
+    </div>
+    <div class="sp-item">
+      <div class="sp-item-icon" style="background:rgba(52,168,83,0.15);">💾</div>
+      <div class="sp-item-text"><div class="sp-item-label">جودة التشغيل</div><div class="sp-item-desc">دقة الفيديو الافتراضية</div></div>
+      <div class="sp-item-right"><select class="sp-select"><option>تلقائي</option><option>1080p</option><option>720p</option><option>480p</option></select></div>
+    </div>
+  </div>
+
+  <button class="sp-danger-btn" onclick="if(confirm('إعادة ضبط جميع إعدادات اللانشر؟'))location.reload()">↺ إعادة ضبط اللانشر</button>
+</div>
+
+<!-- VOICE MODAL -->
+<div id="voiceModal">
+  <div class="voice-box">
+    <div class="g-dots">
+      <div class="g-dot"></div><div class="g-dot"></div><div class="g-dot"></div><div class="g-dot"></div>
+    </div>
+    <div class="voice-label">استمع…</div>
+    <div class="voice-hint">قل: "شغّل نتفليكس" أو "افتح يوتيوب"</div>
+    <button class="voice-cancel" onclick="closeVoice()">إلغاء</button>
+  </div>
+</div>
+
+<script>
+function setTab(el){document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function openSettings(){document.getElementById('settingsOverlay').classList.add('open');document.getElementById('settingsPanel').classList.add('open');}
+function closeSettings(){document.getElementById('settingsOverlay').classList.remove('open');document.getElementById('settingsPanel').classList.remove('open');}
+function toggleItem(btn){btn.classList.toggle('on');}
+function applyTheme(v){
+  const w=document.getElementById('wallpaper');
+  if(v==='amoled'){w.style.background='#000';document.body.style.background='#000';}
+  else if(v==='blue'){w.style.background='linear-gradient(160deg,#001040,#002060,#001030)';document.body.style.background='#001030';}
+  else{w.style.background='linear-gradient(160deg,#0e1a2e,#0e0e14,#14100e)';document.body.style.background='#0e0e14';}
+}
+function applyOpacity(v){
+  document.getElementById('opacityVal').textContent=v+'%';
+  document.getElementById('searchBar').style.background=`rgba(255,255,255,${v/600})`;
+}
+function applyFontSize(v){document.body.style.fontSize=v;}
+function openVoice(e){if(e)e.stopPropagation();document.getElementById('voiceModal').classList.add('open');setTimeout(closeVoice,5000);}
+function closeVoice(){document.getElementById('voiceModal').classList.remove('open');}
+document.getElementById('voiceModal').addEventListener('click',function(e){if(e.target===this)closeVoice();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeVoice();closeSettings();}});
+</script>
+</body>
+</html>
